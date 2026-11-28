@@ -75,6 +75,8 @@ do_link() {
   else
     skip "~/.bashrc already sources bash_james"
   fi
+
+  source "$HOME/.bashrc"
 }
 
 # ------------------------------------------------------------------- tools --
