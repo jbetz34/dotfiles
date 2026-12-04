@@ -37,7 +37,7 @@ GIT_PS1_SHOWCOLORHINTS=yes
 GIT_PS1_SHOWDIRTYSTATE=1
 
 # FULL_PS1 - default
-export FULL_PS1='$(__git_ps1 "(%s)")\[${RESET}\][\[${BRIGHT_PURPLE}\]\t\[${RESET}\]-\[${BRIGHT_BLUE}\]\u\[${RESET}\]@\[${BRIGHT_GREEN}\]\h\[${RESET}\]:\[${BRIGHT_YELLOW}\]\w\[${RESET}\]]$ '
+export FULL_PS1='$(__git_ps1 "(%s)")\[${RESET}\][\[${BRIGHT_PURPLE}\]\t\[${RESET}\]-\[${BRIGHT_BLUE}\]\u\[${RESET}\]@\[${BRIGHT_GREEN}\]\h\[${RESET}\]:\[${BRIGHT_YELLOW}\]\W\[${RESET}\]]\n$ '
 export MINI_PS1='\[${RESET}\][\[${BRIGHT_GREEN}\]\h\[${RESET}\]:\[${BRIGHT_YELLOW}\]\W\[${RESET}\]]$ '
 prompt_size () {
     unset PROMPT_COMMAND
@@ -59,13 +59,9 @@ if command -v tmux &> /dev/null && [ -n "$PS1" ] && [[ ! "$TERM" =~ screen ]] &&
 fi
 
 export QHOME=~/q/v4.1/
-export KHOME=~/k
+export QLIC=~/kxlic/4.1-2055.01.01/
 if ! [[ "$PATH" =~ "${QHOME}/l64" ]] ; then
     export PATH=${PATH}:${QHOME}/l64; 
-fi
-
-if ! [[ "$PATH" =~ "$KHOME" ]] ; then
-    export PATH=$PATH:$KHOME
 fi
 
 ################################

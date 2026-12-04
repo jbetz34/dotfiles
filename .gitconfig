@@ -36,3 +36,5 @@
     wa = worktree add
     wl = worktree list
     wr = worktree remove
+[init]
+	defaultBranch = master
