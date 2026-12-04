@@ -28,6 +28,7 @@ FD_VER=v10.4.2
 UV_VER=0.12.5
 RG_VER=14.1.1
 CLANGD_VER=22.1.6
+GH_VER=v2.106.1
 
 say()  { printf '\033[1;34m==>\033[0m %s\n' "$*"; }
 skip() { printf '    \033[2m·  %s\033[0m\n' "$*"; }
@@ -67,6 +68,11 @@ do_link() {
   link .vimrc             "$HOME/.vimrc"
   link .vim               "$HOME/.vim"
   link .nvim              "$HOME/.config/nvim"
+  # Never link ~/.claude itself: it also holds credentials and history.
+  link .claude/settings.json "$HOME/.claude/settings.json"
+  link .claude/CLAUDE.md     "$HOME/.claude/CLAUDE.md"
+  link .claude/rules         "$HOME/.claude/rules"
+  link .claude/hooks         "$HOME/.claude/hooks"
 
   # ~/.bashrc is managed by the distro; append our hook once instead of linking.
   if ! grep -q 'bash_james' "$HOME/.bashrc" 2>/dev/null; then
@@ -126,6 +132,16 @@ install_rg() {
   rm -rf "$tmp"
 }
 
+install_gh() {
+  if have gh; then skip "gh already installed"; return; fi
+  say "installing gh $GH_VER (static)"
+  local tmp d; tmp="$(mktemp -d)"; d="gh_${GH_VER#v}_linux_amd64"
+  fetch "https://github.com/cli/cli/releases/download/$GH_VER/$d.tar.gz" "$tmp/gh.tgz"
+  tar -xzf "$tmp/gh.tgz" -C "$tmp"
+  install -m755 "$tmp/$d/bin/gh" "$BIN/gh"
+  rm -rf "$tmp"
+}
+
 install_uv() {
   if have uv; then skip "uv already installed"; return; fi
   say "installing uv $UV_VER (musl static)"
@@ -178,6 +194,7 @@ do_tools() {
   install_fzf
   install_fd
   install_rg
+  install_gh
   install_python_lsp
   install_clangd
   install_tpm

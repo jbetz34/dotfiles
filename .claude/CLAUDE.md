@@ -1,0 +1,4 @@
+- Python: use uv (never bare pip) and ruff.
+- C++/CUDA: g++, nvcc (CUDA 13.5), cmake. No clang. GPU is a GTX 1660 SUPER.
+- kdb+/q 4.1 is at ~/q/v4.1/l64/q. Run scripts non-interactively so they exit.
+- Dotfiles live in ~/dotfiles and are symlinked into ~; edit them there.

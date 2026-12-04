@@ -1,0 +1,29 @@
+{
+  "theme": "auto",
+  "permissions": {
+    "defaultMode": "auto",
+    "allow": [
+      "Bash(nvidia-smi *)",
+      "Bash(ruff check *)"
+    ],
+    "deny": [
+      "Read(~/kxlic/**)",
+      "Read(~/.ssh/**)",
+      "Read(~/.claude/.credentials.json)"
+    ]
+  },
+  "hooks": {
+    "PostToolUse": [
+      {
+        "matcher": "Edit|Write",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "~/.claude/hooks/ruff.sh",
+            "timeout": 30
+          }
+        ]
+      }
+    ]
+  }
+}

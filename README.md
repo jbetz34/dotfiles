@@ -55,6 +55,7 @@ All of that is live now.
 | **fzf** | v0.74.3 | Fuzzy finding at the shell |
 | **fd** | v10.4.2 | Fast file traversal (musl static) |
 | **ripgrep** | 14.1.1 | `easy file/content recursive search` (musl static) |
+| **gh** | v2.106.1 | GitHub from the shell (static Go binary) |
 | **uv** | 0.12.5 | Python tooling without pip, venv, or root (musl static) |
 | **ruff** | 0.16.3 | `linting` + `autoformatting` for Python |
 | **basedpyright** | 1.39.10 | `hover definitions` + `goto definition` for Python |
@@ -311,7 +312,7 @@ reason a LazyVim distro was rejected (10–30 extra Lua files on its own).
   immediately with no re-copying.
 - **Your pre-install files:** `install.sh` saved them as `~/*.bak.<timestamp>`.
   Nothing was deleted.
-- **Tools:** `rm -rf ~/.local/opt/{nvim,clangd} ~/.local/bin/{nvim,clangd,fd,fzf,rg,uv,uvx}`
+- **Tools:** `rm -rf ~/.local/opt/{nvim,clangd} ~/.local/bin/{nvim,clangd,fd,fzf,gh,rg,uv,uvx}`
   and `uv tool uninstall ruff basedpyright`. Nothing was installed system-wide.
 - **Plugins:** `rm -rf ~/.local/share/nvim ~/.local/share/tmux` — both are
   outside this repo and rebuild from scratch on next launch.

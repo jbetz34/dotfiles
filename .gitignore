@@ -14,3 +14,6 @@ vim/.netrwhist
 
 # install.sh backups
 *.bak.*
+
+# machine-local Claude Code overrides
+.claude/settings.local.json
