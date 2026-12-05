@@ -1,7 +1,18 @@
 #!/bin/bash
 
+################################
+# ENV VARS
+################################
+
 if ! [[ "$PATH" =~ "$HOME/.local/bin" ]]; then
   export PATH="$PATH:$HOME/.local/bin"
+fi
+
+# comment this out if you have different q
+export QHOME=~/q/v4.1/
+export QLIC=~/kxlic/4.1-2055.01.01/
+if ! [[ "$PATH" =~ "${QHOME}/l64" ]] ; then
+    export PATH=${PATH}:${QHOME}/l64; 
 fi
 
 ################################
@@ -30,26 +41,11 @@ BRIGHT_WHITE="$(tput setaf 15)"
 BOLD="$(tput bold)"
 RESET="$(tput sgr0)"
 
-# Prompt vars
-# git-prompt from git
-. ~/.git-prompt.sh
-GIT_PS1_SHOWCOLORHINTS=yes
-GIT_PS1_SHOWDIRTYSTATE=1
-
-# FULL_PS1 - default
-export FULL_PS1='$(__git_ps1 "(%s)")\[${RESET}\][\[${BRIGHT_PURPLE}\]\t\[${RESET}\]-\[${BRIGHT_BLUE}\]\u\[${RESET}\]@\[${BRIGHT_GREEN}\]\h\[${RESET}\]:\[${BRIGHT_YELLOW}\]\W\[${RESET}\]]\n$ '
-export MINI_PS1='\[${RESET}\][\[${BRIGHT_GREEN}\]\h\[${RESET}\]:\[${BRIGHT_YELLOW}\]\W\[${RESET}\]]$ '
-prompt_size () {
-    unset PROMPT_COMMAND
-    local sz=${1^^}_PS1
-    export PS1=${!sz}
-}
-prompt_size full
-
 ################################
 # PROMPT
 ################################
-# ~/.bashrc loads this in
+#
+# show available tmux sessions to attach to
 if command -v tmux &> /dev/null && [ -n "$PS1" ] && [[ ! "$TERM" =~ screen ]] && [[ ! "$TERM" =~ tmux ]] && [ -z "$TMUX" ]; then
     if tmux list-sessions &> /dev/null ; then
         tmux attach\; choose-tree -swZ 
@@ -58,18 +54,48 @@ if command -v tmux &> /dev/null && [ -n "$PS1" ] && [[ ! "$TERM" =~ screen ]] &&
     fi
 fi
 
-export QHOME=~/q/v4.1/
-export QLIC=~/kxlic/4.1-2055.01.01/
-if ! [[ "$PATH" =~ "${QHOME}/l64" ]] ; then
-    export PATH=${PATH}:${QHOME}/l64; 
-fi
+# git-prompt from git
+. ~/.git-prompt.sh
+GIT_PS1_SHOWCOLORHINTS=yes
+GIT_PS1_SHOWDIRTYSTATE=1
+
+export PS1='$(__git_ps1 "(%s)")\[${RESET}\][\[${BRIGHT_PURPLE}\]\t\[${RESET}\]-\[${BRIGHT_BLUE}\]\u\[${RESET}\]@\[${BRIGHT_GREEN}\]\h\[${RESET}\]:\[${BRIGHT_YELLOW}\]\W\[${RESET}\]]\n$ '
+
+################################
+# AUTO-COMPLETION
+################################
+
+# git aliases that are bash commands need special completion handling
+# git looks for _git_<alias> function to determine to determine completion for <alias>
+# _git_br, _git_bc, _git_wc and _git_wr cover `git br`, `git bc`, `git wc` and `git wr`
+# git-br wraps `git-branch` and takes its arguments, so borrow its completion
+_git_br() { _git_branch; }
+_git_wr() {
+    # $cur is set by git's __git_main
+    if [[ $cur == -* ]]; then __gitcomp "-f --force"; return; fi
+    # skip the main worktree (first entry); git wr resolves paths from the cwd, so show them relative to it
+    local p list=
+    while read -r p; do list+="${p#"$PWD"/}"$'\n'; done < <(git worktree list --porcelain 2>/dev/null | awk '/^worktree /{if (n++) print substr($0,10)}')
+    __gitcomp_nl "$list"
+    }
+
+# compound git aliases like `worktree add` follow `worktree` completions by default
+# this is a workaround to using native `worktree add` completions for the `wa` alias
+_git_worktree_alias() { words=("${words[0]}" worktree "$1" "${words[@]:2}"); ((cword++)); _git_worktree; }
+_git_wa() { _git_worktree_alias add; }
+_git_wl() { _git_worktree_alias list; }
+_git_wp() { _git_worktree_alias prune; }
+
+source ~/.kubectl_completion
+complete -F __start_kubectl k
 
 ################################
 # ALIASES
 ################################
+alias ..="cd .."
+alias ...="cd ../.."
+alias ls="ls --color=auto"
+alias ll="ls -alF --color=auto"
 alias vim='nvim'
 alias q='rlwrap q'
-#alias k='rlwrap k'
-source ~/.kubectl_completion
 alias k=kubectl
-complete -F __start_kubectl k

@@ -12,6 +12,7 @@
 #   ./install.sh link     # symlink configs into $HOME (safe, backs up)
 #   ./install.sh tools    # download binaries into ~/.local/bin
 #   ./install.sh all      # both
+#   ./install.sh claude   # symlink ~/.claude files; explicit only, never part of link/all
 #
 set -euo pipefail
 
@@ -68,11 +69,10 @@ do_link() {
   link .vimrc             "$HOME/.vimrc"
   link .vim               "$HOME/.vim"
   link .nvim              "$HOME/.config/nvim"
-  # Never link ~/.claude itself: it also holds credentials and history.
-  link .claude/settings.json "$HOME/.claude/settings.json"
-  link .claude/CLAUDE.md     "$HOME/.claude/CLAUDE.md"
-  link .claude/rules         "$HOME/.claude/rules"
-  link .claude/hooks         "$HOME/.claude/hooks"
+  # git aliases call these by their ~/.local/bin path
+  for f in git-br git-bc git-wc git-wr; do
+      link "bin/$f" "$BIN/$f"
+  done
 
   # ~/.bashrc is managed by the distro; append our hook once instead of linking.
   if ! grep -q 'bash_james' "$HOME/.bashrc" 2>/dev/null; then
@@ -83,6 +83,15 @@ do_link() {
   fi
 
   source "$HOME/.bashrc"
+}
+
+# Explicit only: an existing target is moved aside, so don't auto install
+do_claude() {
+    # Never link ~/.claude itself: it also holds credentails and history
+    link .claude/settings.json "$HOME/.claude/settings.json"
+    link .claude/CLAUDE.md     "$HOME/.claude/CLAUDE.md"
+    link .claude/rules         "$HOME/.claude/rules"
+    link .claude/hooks         "$HOME/.claude/hooks"
 }
 
 # ------------------------------------------------------------------- tools --
@@ -207,10 +216,11 @@ do_tools() {
 # -------------------------------------------------------------------- main --
 
 case "${1:-all}" in
-  link)  do_link ;;
-  tools) do_tools ;;
-  all)   do_link; do_tools ;;
-  *)     echo "usage: $0 {link|tools|all}" >&2; exit 2 ;;
+  link)   do_link ;;
+  tools)  do_tools ;;
+  claude) do_claude ;;
+  all)    do_link; do_tools ;;
+  *)      echo "usage: $0 {link|tools|all}" >&2; exit 2 ;;
 esac
 
 say "done"

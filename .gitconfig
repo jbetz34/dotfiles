@@ -1,14 +1,20 @@
 [user]
-	email = jbetz34@gmail.com
+    email = jbetz34@gmail.com
 	name = James
 [core]
 	editor = vim
 	visual = vim
     pager = less -RSX
+    autocrlf = false
+    # read the commit-graph file when a repo has one; git before 2.24 ignores it unles told to
+    commitGraph = true
+    # write the commit-graph whenever gc runs (git 2.18 does not by default)
+    writeCommitGraph = true
 [color "branch"]
     current = brightyellow 
     local = brightgreen 
     remote = brightcyan 
+    upstream = brightred
 [color "diff"]
     meta = brightyellow 
     frag = brightmagenta 
@@ -21,11 +27,17 @@
     untracked = brightred 
 [diff] # idk how much this actually matters
     algorithm = minimal
+[fetch]
+    prune = true
 [push]
     default = upstream
+    autoSetupRemote = true
+[branch]
+    autoSetupMerge = false
 [alias]
     a= add
-    br = branch
+    br = branch #!~/.local/bin/git-br
+    #bc = !~/.local/bin/git-bc
     bl = blame
     cm = commit -m
     co = checkout
@@ -34,7 +46,9 @@
     ls = log --pretty=format:'%C(yellow)%h%C(red)%d %C(cyan)[%cn] %C(reset)%s' --decorate -10
 	st = status
     wa = worktree add
+    #wc = !~/.local/bin/git-wc
     wl = worktree list
-    wr = worktree remove
+    wr = worktree remove #!~/.local/bin/git-wr
+    wp = worktree prune
 [init]
 	defaultBranch = master
