@@ -12,7 +12,7 @@ fi
 export QHOME=~/q/v4.1/
 export QLIC=~/kxlic/4.1-2055.01.01/
 if ! [[ "$PATH" =~ "${QHOME}/l64" ]] ; then
-    export PATH=${PATH}:${QHOME}/l64; 
+    export PATH=${PATH}:${QHOME}/l64;
 fi
 
 ################################
@@ -66,12 +66,12 @@ export PS1='$(__git_ps1 "(%s)")\[${RESET}\][\[${BRIGHT_PURPLE}\]\t\[${RESET}\]-\
 ################################
 
 # git aliases that are bash commands need special completion handling
-# git looks for _git_<alias> function to determine to determine completion for <alias>
+# git looks for _git_<alias> function to determine completion for <alias>
 # _git_br, _git_bc, _git_wc and _git_wr cover `git br`, `git bc`, `git wc` and `git wr`
 # git-br wraps `git-branch` and takes its arguments, so borrow its completion
 _git_br() { _git_branch; }
 _git_wr() {
-    # $cur is set by git's __git_main
+    # $cur is set by git's __git_main.
     if [[ $cur == -* ]]; then __gitcomp "-f --force"; return; fi
     # skip the main worktree (first entry); git wr resolves paths from the cwd, so show them relative to it
     local p list=

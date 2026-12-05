@@ -9,7 +9,7 @@
 
 -------------------------------------------------------------------- runtime --
 
--- Inherit the existing vim config tree: colors/mocha.vim, syntax/{q,k}.vim,
+-- Inherit the existing vim config tree: colors/james.vim, syntax/{q,k}.vim,
 -- ftdetect/{q,k}.vim, ftplugin/. One colourscheme, both editors.
 vim.opt.runtimepath:prepend(vim.fn.expand("~/.vim"))
 vim.opt.runtimepath:append(vim.fn.expand("~/.vim/after"))
@@ -34,12 +34,10 @@ o.swapfile = false
 o.scrolloff = 6
 o.splitright = true
 o.splitbelow = true
-o.termguicolors = true         -- mocha.vim is a 24-bit scheme with a 256-colour
-                               -- fallback. tmux.conf already advertises RGB via
-                               -- terminal-features, so true colour survives
-                               -- tmux + ssh. Set this to false to force the
-                               -- 256-colour path (e.g. on a terminal that lies
-                               -- about RGB support and renders mud).
+-- Off on purpose: james.vim is a 16-color scheme, so with this off nvim uses
+-- only the ctermfg/ctermbg ANSI slot numbers and the terminal's own palette
+-- (Fruit Loops) supplies the actual colors. The gui hex values are ignored.
+o.termguicolors = false
 o.mouse = "a"
 o.clipboard = "unnamedplus"    -- yank goes to the system clipboard (OSC52 over ssh)
 o.updatetime = 250
@@ -50,25 +48,34 @@ if vim.env.SSH_TTY or vim.env.TMUX then
   vim.g.clipboard = "osc52"
 end
 
--- ~/.vim/colors/mocha.vim -- one file, shared with plain vim, fully commented.
--- Scheme options (g:mocha_transparent, g:mocha_contrast, g:mocha_palette, ...)
--- must be set BEFORE this line; see section 1 of the scheme for the list.
---   vim.g.mocha_italic_keywords = 1
---   vim.g.mocha_contrast = "hard"
-vim.cmd.colorscheme("mocha")
+-- ~/.vim/colors/james.vim -- one file, shared with plain vim. Transparent
+-- background by default, and every color is one of the 16 ANSI slots.
+-- Options must be set BEFORE the :colorscheme line. Defaults shown:
+--   vim.g.james_transparent     = 1
+--   vim.g.james_italic_comments = 0
+--   vim.g.james_italic_keywords = 0
+--   vim.g.james_bold_functions  = 0
+--   vim.g.james_dim_inactive    = 1  -- dim text in non-current windows
+--   vim.g.james_palette = { black = { "#1E2327", 0 } } -_ override entries
+-- With termguicolors off only the slot number (second element) matters.
+vim.cmd.colorscheme("james")
 
 -- Per-machine tweaks go here, NOT in the scheme, so a work-box quirk never
 -- follows you home. This autocmd re-applies them after any :colorscheme call.
+-- Use cterm* keys, since termguicolors is off.
 -- vim.api.nvim_create_autocmd("ColorScheme", {
---   pattern = "mocha",
+--   pattern = "james",
 --   callback = function()
---     vim.api.nvim_set_hl(0, "CursorLine", { bg = "#2a2b3c" })
+--     vim.api.nvim_set_hl(0, "CursorLine", { ctermbg = 8 })
 --   end,
 -- })
 
 vim.api.nvim_create_autocmd("FileType", {
   pattern = { "yaml", "json", "lua", "markdown" },
-  callback = function() vim.opt_local.shiftwidth = 2; vim.opt_local.tabstop = 2 end,
+  callback = function()
+      vim.opt_local.shiftwidth = 2
+      vim.opt_local.tabstop = 2
+  end,
 })
 
 ------------------------------------------------------------------- plugins --
@@ -80,8 +87,14 @@ local lazypath = vim.fn.stdpath("data") .. "/lazy/lazy.nvim"
 -- least loads on an older nvim instead of erroring out here and taking the 
 -- whole config (LSP included) with it.
 if not (vim.uv or vim.loop).fs_stat(lazypath) then
-  vim.fn.system({ "git", "clone", "--filter=blob:none", "--branch=stable",
-    "https://github.com/folke/lazy.nvim.git", lazypath })
+  vim.fn.system({
+      "git",
+      "clone",
+      "--filter=blob:none",
+      "--branch=stable",
+      "https://github.com/folke/lazy.nvim.git",
+      lazypath,
+  })
 end
 vim.opt.runtimepath:prepend(lazypath)
 
@@ -160,7 +173,7 @@ require("lazy").setup({
 
   { "neovim/nvim-lspconfig" },
 }, {
-  install = { colorscheme = { "mocha" } },
+  install = { colorscheme = { theme } },
   change_detection = { notify = false },
   -- lazy.nvim rebuilds runtimepath from scratch in setup(), which silently drops
   -- the ~/.vim prepend at the top of this file -- and with it syntax/{q,k}.vim and
@@ -186,10 +199,12 @@ vim.lsp.enable({ "ruff", "basedpyright", "clangd" })
 -- There is no mainstream public q LSP, so this is wired up but left disabled.
 -- To turn it on: put the binary on PATH, set cmd below, and uncomment the enable.
 vim.lsp.config("qls", {
-  cmd = { "qls", "--stdio" },
+  cmd = { vim.fn.expand("~/bin/qlsp"), "--stdio" },
   filetypes = { "q" },
-  root_markers = { ".git" },
-  settings = {},
+  root_markers = { ".git" , ".q-index" },
+  settings = {
+    spq = { linter = { minSeverity = "Info" } },
+  },
 })
 -- vim.lsp.enable({ "qls" })
 
@@ -219,6 +234,16 @@ map("n", "<leader>q", "<cmd>quit<cr>",   { desc = "quit" })
 map("n", "<Esc>",     "<cmd>nohlsearch<cr>", { desc = "clear search highlight" })
 map("t", "<Esc><Esc>","<C-\\><C-n>",     { desc = "leave terminal mode" })
 map("n", "<leader>d", vim.diagnostic.open_float, { desc = "line diagnostics" })
+
+-- Worklist of every diagnostic across open buffers, jumpin to the first. Walk
+-- it with the built-in ]q / [q (:cnext / :cprev); gra applies a code action.
+-- The qflist is a snapshot, so re-run this after fixes to refresh it.
+map("n", "<leader>xx", function()
+    vim.diagnostic.setqflist({ open = true })
+    if #vim.fn.getqflist() > 0 then
+        vim.cmd.cfirst()
+    end
+end, { desc = "all diagnostics -> quickfix" })
 
 -- Keep the cursor put when joining / centre the view when jumping.
 map("n", "J", "mzJ`z")

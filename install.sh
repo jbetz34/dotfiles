@@ -71,7 +71,7 @@ do_link() {
   link .nvim              "$HOME/.config/nvim"
   # git aliases call these by their ~/.local/bin path
   for f in git-br git-bc git-wc git-wr; do
-      link "bin/$f" "$BIN/$f"
+    link "bin/$f" "$BIN/$f"
   done
 
   # ~/.bashrc is managed by the distro; append our hook once instead of linking.
@@ -87,11 +87,11 @@ do_link() {
 
 # Explicit only: an existing target is moved aside, so don't auto install
 do_claude() {
-    # Never link ~/.claude itself: it also holds credentails and history
-    link .claude/settings.json "$HOME/.claude/settings.json"
-    link .claude/CLAUDE.md     "$HOME/.claude/CLAUDE.md"
-    link .claude/rules         "$HOME/.claude/rules"
-    link .claude/hooks         "$HOME/.claude/hooks"
+  # Never link ~/.claude itself: it also holds credentails and history
+  link .claude/settings.json "$HOME/.claude/settings.json"
+  link .claude/CLAUDE.md     "$HOME/.claude/CLAUDE.md"
+  link .claude/rules         "$HOME/.claude/rules"
+  link .claude/hooks         "$HOME/.claude/hooks"
 }
 
 # ------------------------------------------------------------------- tools --
@@ -220,7 +220,7 @@ case "${1:-all}" in
   tools)  do_tools ;;
   claude) do_claude ;;
   all)    do_link; do_tools ;;
-  *)      echo "usage: $0 {link|tools|all}" >&2; exit 2 ;;
+  *)      echo "usage: $0 {link|tools|claude|all}" >&2; exit 2 ;;
 esac
 
 say "done"

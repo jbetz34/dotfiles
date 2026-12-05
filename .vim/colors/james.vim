@@ -64,8 +64,8 @@ let s:palette = {
 "
 " Per-machine overrides from the vimrc, e.g. a lighter background on the work
 " box only. Merged after the defaults so you only name what you're changing.
-if exists('g:mocha_palette')
-  call extend(s:palette, g:mocha_palette)
+if exists('g:james_palette')
+  call extend(s:palette, g:james_palette)
 endif
 
 
@@ -183,7 +183,7 @@ call s:hi('FloatShadow',   '',         s:bg,     s:none)
 call s:link('FloatShadowThrough', 'FloatShadow')
 
 " NormalNC is the text in *non-current* windows (nvim only). Dimming it makes
-" "which split am I in" obvious at a glance. g:mocha_dim_inactive = 0 to stop.
+" "which split am I in" obvious at a glance. g:james_dim_inactive = 0 to stop.
 if s:dim_inactive
   call s:hi('NormalNC',    s:fg_dim,   s:transparent ? '' : s:bg, s:none)
 else
