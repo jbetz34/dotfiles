@@ -56,7 +56,7 @@ end
 --   vim.g.james_italic_keywords = 0
 --   vim.g.james_bold_functions  = 0
 --   vim.g.james_dim_inactive    = 1  -- dim text in non-current windows
---   vim.g.james_palette = { black = { "#1E2327", 0 } } -_ override entries
+--   vim.g.james_palette = { black = { "#1E2327", 0 } } -- override entries
 -- With termguicolors off only the slot number (second element) matters.
 vim.cmd.colorscheme("james")
 
@@ -239,10 +239,10 @@ map("n", "<leader>d", vim.diagnostic.open_float, { desc = "line diagnostics" })
 -- it with the built-in ]q / [q (:cnext / :cprev); gra applies a code action.
 -- The qflist is a snapshot, so re-run this after fixes to refresh it.
 map("n", "<leader>xx", function()
-    vim.diagnostic.setqflist({ open = true })
-    if #vim.fn.getqflist() > 0 then
-        vim.cmd.cfirst()
-    end
+  vim.diagnostic.setqflist({ open = true })
+  if #vim.fn.getqflist() > 0 then
+    vim.cmd.cfirst()
+  end
 end, { desc = "all diagnostics -> quickfix" })
 
 -- Keep the cursor put when joining / centre the view when jumping.
