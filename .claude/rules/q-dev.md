@@ -43,7 +43,8 @@ x:10; x-5-3     // 8
 type each ("A";"B+";"C")                    // -10 10 -10h
 type each (enlist "A";"B+";enlist "C")      // 10 10 10h
 
-// 3 raze on an empty list is generic (0h), not a string type raze ()
+// 3 raze on an empty list is generic (0h), not a string
+type raze ()                                // 0h
 f:{[x] if[0=count x; :""]; raze x}
 
 // 4 an inner lambda can't see the outer lambda's locals: pass them in

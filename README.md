@@ -164,12 +164,11 @@ Options for Neovim on RHEL7, best first:
 2. **Build from source** — reliable but needs a toolchain: `devtoolset-9` via SCL (needs root) or a userspace gcc.
 3. **Fall back to plain vim.** This is why `init.lua` reuses `~/.vim` rather than replacing it: `vimrc` + `colors/james.vim` + the q/k syntax files work unchanged under stock vim 7.4. You lose LSP and markdown rendering, you keep the colourscheme, q syntax, tmux, and every keybinding. The scheme uses only ANSI slot numbers, so it needs no truecolor support and `vimrc` never sets `termguicolors`.
 
-For Python LSP on RHEL7, prefer `ruff server` (static, works) over basedpyright,
-and accept lint-and-format without type checking.
+For Python LSP on RHEL7, prefer `ruff server` (static, works) over basedpyright, and accept lint-and-format without type checking.
 
 ## Colorscheme
 
-`vim/colors/james.vim` — a 16-color dark theme on the Fruit Loops ANSI palette, hand-rolled so there's no plugin to fight with. **Plain vim and nvim load the same file**, so the work box and the laptop can't drift. `:colorscheme james`.
+`vim/colors/james.vim` — a 16-color dark theme on the Fruit Loops ANSI palette, hand-rolled so there's no plugin to fight with. Plain vim and nvim load the same file, so the work box and the laptop can't drift. `:colorscheme james`.
 
 ### Prerequisite: the terminal palette
 
