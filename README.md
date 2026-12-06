@@ -87,11 +87,8 @@ so upgrades are an atomic directory swap.
   killing the last window switches session instead of dumping you to the shell.
 
 **`nvim/init.lua`** — new, deliberately a *single file*
-- Prepends `~/.vim` to `runtimepath`, so nvim reuses `colors/mocha.vim`,
-  `syntax/{q,k}.vim` and `ftdetect/`. One colourscheme serves both editors and
-  they can't drift.
-- `termguicolors` is **on**, because `mocha.vim` is a 24-bit scheme with a
-  256-colour fallback — see [Colourscheme](#colourscheme).
+- Prepends `~/.vim` to `runtimepath`, so nvim reuses `colors/james.vim`, `syntax/{q,k}.vim` and `ftdetect/`. One colourscheme serves both editors and they can't drift.
+- `termguicolors` is **off**, because `james.vim` is a 16-bit scheme that takes its colors from the terminal palette - see [Colorscheme](#colorscheme).
 - Plugins: vim-tmux-navigator, telescope, oil.nvim, render-markdown.nvim,
   vim-slime, conform.nvim, nvim-lspconfig. lazy.nvim installs them to
   `~/.local/share/nvim`, never into this repo.
@@ -107,15 +104,8 @@ sequences terminals actually send, `Alt+Backspace` → `backward-kill-word`, and
 puts prefix-filtered history search on Up/Down. This is the Group 3 block of the
 requirements doc, made identical on every box you ssh into.
 
-**`vim/colors/mocha.vim`** — new. A Catppuccin-Mocha-flavoured scheme, written
-from scratch so it's editable rather than vendored: a palette block, a role
-layer, and 300-odd highlight groups covering treesitter, LSP, diagnostics,
-telescope, oil, render-markdown and the q/k syntax files. `vimrc` and
-`init.lua` now both load it, and the old hard-coded `LineNr`/`CursorLineNr`
-overrides in both files are gone — the scheme decides those. Full docs in
-[Colourscheme](#colourscheme); the previous `colors/james.vim` stays as the
-rollback.
-
+**`vim/colors/james.vim`** — new. A 16-color scheme on the Fruit Loops ANSI palette: a palette block, a role layer, and 300-odd highlight groups covering treesitter, LSP, diagnostics, telescope, oil, render-markdown and the q/k syntax files.
+The background is transparent by defailt. `vimrc` and `init.lua` now both load it, and the old hard-coded `LineNr`/`CursorLineNr` overrides in both files are gone — the scheme decides those. Full docs in [Colorscheme](#colorscheme)
 **`.gitignore`** — new. Also untracked `vim/.netrwhist`, which churns on every
 directory browse.
 
@@ -170,42 +160,35 @@ single fact is why VS Code Remote-SSH was ruled out — its server requires glib
 
 Options for Neovim on RHEL7, best first:
 
-1. **conda-forge via micromamba** — userspace, no root, and conda-forge has
-   historically targeted CentOS 7. `micromamba install -c conda-forge neovim`.
-   Verify the current glibc baseline before relying on it.
-2. **Build from source** — reliable but needs a toolchain:
-   `devtoolset-9` via SCL (needs root) or a userspace gcc.
-3. **Fall back to plain vim.** This is why `init.lua` reuses `~/.vim` rather than
-   replacing it: `vimrc` + `colors/mocha.vim` + the q/k syntax files work
-   unchanged under stock vim 7.4. You lose LSP and markdown rendering, you keep
-   the colourscheme, q syntax, tmux, and every keybinding. The scheme detects
-   the missing truecolour support and uses its 256-colour values, so vim 7.4
-   looks near-identical — the `has('termguicolors')` guard in `vimrc` is what
-   stops `set termguicolors` from erroring out there.
+1. **conda-forge via micromamba** — userspace, no root, and conda-forge has historically targeted CentOS 7. `micromamba install -c conda-forge neovim`. Verify the current glibc baseline before relying on it.
+2. **Build from source** — reliable but needs a toolchain: `devtoolset-9` via SCL (needs root) or a userspace gcc.
+3. **Fall back to plain vim.** This is why `init.lua` reuses `~/.vim` rather than replacing it: `vimrc` + `colors/james.vim` + the q/k syntax files work unchanged under stock vim 7.4. You lose LSP and markdown rendering, you keep the colourscheme, q syntax, tmux, and every keybinding. The scheme uses only ANSI slot numbers, so it needs no truecolor support and `vimrc` never sets `termguicolors`.
 
 For Python LSP on RHEL7, prefer `ruff server` (static, works) over basedpyright,
 and accept lint-and-format without type checking.
 
-## Colourscheme
+## Colorscheme
 
-`vim/colors/mocha.vim` — a Catppuccin-Mocha-flavoured dark theme, hand-rolled so
-there's no plugin to fight with. **Plain vim and nvim load the same file**, so
-the work box and the laptop can't drift. `:colorscheme mocha`.
+`vim/colors/james.vim` — a 16-color dark theme on the Fruit Loops ANSI palette, hand-rolled so there's no plugin to fight with. **Plain vim and nvim load the same file**, so the work box and the laptop can't drift. `:colorscheme james`.
+
+### Prerequisite: the terminal palette
+
+Every group sets `ctermfg`/`ctermbg` to an ANSI slot number (0-15), and the terminal decides what each slot looks like. The scheme works in any terminal, but the colors you see are that terminal's, not necessarily Fruit Loops. With the default palette some slots can be hard to read (e.g. bright black used for punctuation and the line numbers). `fruit-loops.json` in the repo root holds the 16 colors plus background, foreground and cursor; load it into your terminal profile by hand. `install.sh` does not do this.
+
+The gui hex values in the scheme equal the Fruit Loops hex values, and are only used whe `termguicolors` is on. It is off in `init.lua` and never set in `vimrc`.
 
 The scheme file is the documentation: it has a header explaining how to edit it
-and twelve numbered sections you can jump between. The short version:
+and eleven numbered sections you can jump between. The short version:
 
 | Want to change… | Edit |
 |---|---|
-| a colour's value | §2 PALETTE — `name -> ['#hex', cterm256]` |
 | what a colour *means* ("keywords should be blue") | §3 ROLES |
+| a color's slot (and hex) | §2 PALETTE - `name -> ['#hex',cterm]` |
 | one specific UI element | §5 EDITOR UI |
 | a language's syntax colours | §6 SYNTAX (all editors) or §7 TREESITTER (nvim) |
+| plugin colors | §9 PLUGINS |
 | q/kdb+ literal colours | §10 Q / K |
 
-Nothing outside §2 mentions a hex value — every group refers to colours by name,
-then by role. That's the whole design: `let s:r_string = 'green'` → `'yellow'`
-retints strings in every language, including q, at once.
 
 ### Options
 
@@ -214,65 +197,30 @@ commented block in the right place):
 
 | Option | Default | Effect |
 |---|---|---|
-| `g:mocha_transparent` | `0` | don't paint the background; terminal shows through |
-| `g:mocha_italic_comments` | `1` | italic comments |
-| `g:mocha_italic_keywords` | `0` | italic keywords too |
-| `g:mocha_bold_functions` | `0` | bold function names |
-| `g:mocha_dim_inactive` | `1` | dim unfocused splits |
-| `g:mocha_contrast` | `'default'` | `'hard'` drops the background to `#11111b` |
-| `g:mocha_palette` | — | dict of per-machine colour overrides |
+| `g:james_transparent` | `1` | don't paint the background; terminal shows through |
+| `g:james_italic_comments` | `0` | italic comments |
+| `g:james_italic_keywords` | `0` | italic keywords too |
+| `g:james_bold_functions` | `0` | bold function names |
+| `g:james_dim_inactive` | `1` | dim unfocused splits (nvim only) |
+| `g:james_palette` | — | dict of per-machine palette overrides |
 
-`g:mocha_palette` is the escape hatch for trying values without editing the
-scheme — useful for a work-box-only tweak that shouldn't follow you home:
+`g:james_palette` merges over the palette, so you only name what changes. With `termguicolors` off only the second element (the slot number) has any effect:
 
 ```vim
-let g:mocha_palette = {'blue': ['#7aa2f7', 111], 'base': ['#16161e', 234]}
+let g:james_palette = {'black': ['#101010', 5]}
 ```
 
 ### Two commands for editing it
 
-- **`:MochaPalette`** — every colour drawn in itself, with hex and cterm number.
-  Use it to pick a hue before assigning it to a role.
-- **`:MochaWhat`** — the highlight group(s) under the cursor and what they
-  resolve to. In nvim prefer **`:Inspect`**, which also reports the treesitter
-  capture and the LSP semantic token.
+To find the group behind a wrong color in nvim, put the cursor on it and run `:Inspect`, then change that group's role in the scheme and `:colorscheme james` to reload. No cache, no compile step.
 
-The loop is: put the cursor on the wrong colour → `:Inspect` → find that group
-name in the scheme → change its role → `:colorscheme mocha` to reload. No cache,
-no compile step.
+### Color depth
 
-### Colour depth
-
-Every group is defined twice — `guifg` (24-bit) and `ctermfg` (256-colour) — so
-one file covers every box you ssh into:
 
 | Where | Path taken |
 |---|---|
-| nvim + tmux (this setup) | 24-bit, exact hex |
-| vim 9 in tmux | 24-bit, via the `t_8f`/`t_8b` sequences set in `vimrc` |
-| vim 7.4 on RHEL7 | 256-colour fallback, no `termguicolors` |
-| 8/16-colour `TERM` | will look wrong — use a `*-256color` TERM |
-
-The cterm numbers deliberately avoid 0–15: those sixteen are whatever your
-terminal profile defines, so using them would make the theme change shape from
-machine to machine. The greyscale tiers are approximated with 232–255, which
-keeps them correctly *ordered* on an old box even though the hue is flatter.
-
-### Contrast
-
-Measured WCAG ratios against the `#1e1e2e` background: text 11.3, every accent
-7.1–13.0, comments 5.8. All above the 4.5 threshold for body text. The muted
-tiers (`overlay1` 4.4, `overlay0` 3.4) are used for chrome only — line numbers,
-borders, invisibles. Ratios drop by roughly a third on top of `CursorLine` and
-by half on top of `Visual`; that's why comments sit on `overlay2` rather than
-the dimmer `overlay1`. Section 3 of the scheme has the full table.
-
-### Rolling back
-
-`:colorscheme james` — the old scheme is still in `vim/colors/`. To make it
-permanent again, change the one `colorscheme` line in `vimrc` and in
-`nvim/init.lua`, and set `termguicolors` back to `false` in `init.lua`
-(`james.vim` is a cterm scheme and expects that).
+| nvim or vim, any terminal | ANSI slots 0-15, colors from the terminal palette |
+| 8-color `TERM` | will look wrong - use a `*-256color` TERM |
 
 ## Adding the q LSP
 
@@ -294,12 +242,9 @@ for q) and removes the final reason to keep VS Code around.
 - **Core config — 8 files:** `tmux.conf`, `tmux/status_style_basic.conf`,
   `tmux/status_style_zoom.conf`, `vimrc`, `nvim/init.lua`, `inputrc`,
   `bash_james`, `gitconfig`
-- **Theme — 1 file:** `vim/colors/mocha.vim` (shared by vim and nvim)
+- **Theme — 1 file:** `vim/colors/james.vim` (shared by vim and nvim)
 - **q/k language support — 5 files:** `vim/syntax/{q,k}.vim`,
   `vim/ftdetect/{q,k}.vim`, `vim/ftplugin/k.vim`
-
-`vim/colors/james.vim` is still in the repo but no longer loaded — it's the
-rollback path (`:colorscheme james`), not config.
 
 Core config meets the budget. Whether the language-support files count is a call
 for you to make — they're language data, not configuration, and they're the

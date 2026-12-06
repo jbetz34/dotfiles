@@ -235,7 +235,7 @@ map("n", "<Esc>",     "<cmd>nohlsearch<cr>", { desc = "clear search highlight" }
 map("t", "<Esc><Esc>","<C-\\><C-n>",     { desc = "leave terminal mode" })
 map("n", "<leader>d", vim.diagnostic.open_float, { desc = "line diagnostics" })
 
--- Worklist of every diagnostic across open buffers, jumpin to the first. Walk
+-- Worklist of every diagnostic across open buffers, jumping to the first. Walk
 -- it with the built-in ]q / [q (:cnext / :cprev); gra applies a code action.
 -- The qflist is a snapshot, so re-run this after fixes to refresh it.
 map("n", "<leader>xx", function()
